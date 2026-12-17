@@ -250,7 +250,11 @@ void main() {
         final channel1 = socket.addChannel(topic: 'channel1');
         await channel1.join().future;
 
+        // The proxy may answer before it cuts the connection, so wait for the
+        // channel to notice. Otherwise the push is sent and fails differently.
+        final disconnected = socket.closeStream.first;
         await haltProxy();
+        await disconnected;
 
         final Completer<Object> errorCompleter = Completer();
         runZonedGuarded(() async {
