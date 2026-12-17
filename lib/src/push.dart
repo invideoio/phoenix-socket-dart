@@ -287,6 +287,12 @@ class Push {
       _logger.finest(
           () => "Completing with error: ${_responseCompleter.hashCode}");
       if (!_responseCompleter.isCompleted) {
+        // The server drops the channel with the connection, so a leave cut off
+        // by a lost connection isn't an uncaught error. Awaiting it still throws.
+        if (event == PhoenixChannelEvent.leave &&
+            !_channel.socket.isConnected) {
+          _responseCompleter.future.ignore();
+        }
         _responseCompleter.completeError(response);
         clearReceivers();
       }
