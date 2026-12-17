@@ -266,8 +266,11 @@ class Push {
   void clearReceivers() => _receivers.clear();
 
   // Remove existing waiters and reset completer
+  //
+  // A join that timed out was reset, so it no longer counts as sent, but its
+  // completer is used up. Keeping it would drop the reply to the next attempt.
   void cleanUp() {
-    if (_sent) {
+    if (_sent || _responseCompleter.isCompleted) {
       _logger.fine('Cleaning up completer');
       clearReceivers();
       _responseCompleter = Completer();
