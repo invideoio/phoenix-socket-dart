@@ -145,7 +145,11 @@ class PhoenixChannel {
       sub.cancel();
     }
 
-    _joinPush.cancelTimeout();
+    // Otherwise a join reply being delivered could start the timer again.
+    _joinPush
+      ..cancelTimeout()
+      ..clearReceivers();
+    _rejoinTimer?.cancel();
 
     _controller.close();
     _waiters.clear();
